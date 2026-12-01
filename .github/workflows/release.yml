@@ -17,17 +17,18 @@
 #      --require-hashes in the Dockerfile).
 #
 # This workflow creates the GitHub release and attaches the CRA artifacts.
+# The release is created as a DRAFT and published by the human: a release
+# created with the workflow's GITHUB_TOKEN fires no `release` events (GitHub
+# suppresses GITHUB_TOKEN-triggered workflow runs), but a human publishing
+# the draft fires `release: published`, which starts the appstore workflow.
 # It deliberately does NOT push the docker image: publishing to the registry
-# advertised in appinfo/info.xml (docker.io) is the human's release step, run
-# after reviewing this release's artifacts (repo policy: no push from CI
-# without explicit registry secrets).
+# advertised in appinfo/info.xml (ghcr.io) is a separate, manually dispatched
+# workflow (publish-docker-cpu.yml), run while this draft is under review.
 #
-# Not reusable nextcloud automation: the org templates
-# (.github/workflow-templates/appstore-build-publish.yml and
-# docker-build-publish.yml in nextcloud/.github) are gated on
-# github.repository_owner == 'nextcloud-releases' and need org secrets; this
-# third-party repo runs its own pipeline (see tmp/cra-sbom.md for the
-# evidence and README "Releases" for the process).
+# The appstore side is the organization template workflow
+# appstore-build-publish.yml (adapted for this Python ExApp): it reacts to
+# the published release, signs and attaches the tarball, and uploads it to
+# the app store. README "Releases" documents who does what, in order.
 name: release
 
 on:
@@ -142,7 +143,13 @@ jobs:
       - name: Checksum the SBOM
         run: sha256sum sbom.cyclonedx.json > sbom.cyclonedx.json.sha256
 
-      - name: Create the GitHub release with the CRA artifacts
+      # Created as a draft: publishing it is the human's explicit step, which
+      # (unlike a GITHUB_TOKEN-created release) fires the `release:
+      # published` event the appstore workflow waits for. Publishing while
+      # the image is not on ghcr.io yet would list an unpullable app, so
+      # the draft is the review point before the image push and the
+      # appstore upload.
+      - name: Create the draft GitHub release with the CRA artifacts
         run: |
           cat > release-notes.md <<EOF
           # slideprepper ${APP_VERSION}
@@ -153,9 +160,10 @@ jobs:
           - \`sbom.cyclonedx.json.sha256\` — checksum of the SBOM.
           - \`image-digests.txt\` — digests of the built \`slideprepper:${APP_VERSION}\` image and its pinned base image.
 
-          The docker image is published to the registry advertised in \`appinfo/info.xml\` as a separate manual step.
+          Publish order: dispatch the "Publish CPU Image" workflow on this tag first, make sure the ghcr.io package is public, then publish this draft release — publishing triggers the app store upload.
           EOF
           gh release create "${GITHUB_REF_NAME}" \
+            --draft \
             --title "slideprepper ${APP_VERSION}" \
             --notes-file release-notes.md \
             sbom.cyclonedx.json sbom.cyclonedx.json.sha256 image-digests.txt

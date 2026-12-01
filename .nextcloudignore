@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 WSHAPER <42714629+WSHAPER@users.noreply.github.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+.git
+.github
+.gitignore
+.gitattributes
+.dockerignore
+.pre-commit-config.yaml
+.reuse
+/.nextcloudignore
+/AGENTS.md
+/README.md
+/Dockerfile
+/pyproject.toml
+/krankerl.toml
+/requirements.txt
+/requirements_dev.txt
+/requirements.lock
+/scripts
+/tests
+/evals
+/fixtures
+/tmp
+.venv
+__pycache__
+*.pyc
+.pytest_cache/
+.ruff_cache/
