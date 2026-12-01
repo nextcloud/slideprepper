@@ -28,9 +28,8 @@ SlidePrepper takes a plain prompt, has the instance's own text provider author s
 
 You need Nextcloud 33 to 35 with the [AppAPI](https://github.com/nextcloud/app_api) app, a configured `core:text2text` provider (this app schedules the instance's own provider, it never calls a model API), and the AppAPI docker deploy daemon.
 
-<!-- NOTE: the clone URL below is a placeholder; update it if the repository is published under a different org or moves. -->
 ```bash
-git clone https://github.com/WSHAPER/marp_slides.git
+git clone https://github.com/nextcloud/slideprepper.git
 cd marp_slides
 docker build -t slideprepper:0.1.1 .
 ```
