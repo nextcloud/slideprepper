@@ -10,10 +10,11 @@ FROM marpteam/marp-cli:v4.5.1
 
 # The base image ships neither python3 nor a `marp` command on PATH (it only
 # has the gosu entrypoint), and Debian bookworm is PEP 668 managed, so deps
-# go into a venv instead of system site-packages.
+# go into a venv instead of system site-packages. tini rides along for the
+# ENTRYPOINT below.
 USER root
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 python3-venv \
+    && apt-get install -y --no-install-recommends python3 python3-venv tini \
     && rm -rf /var/lib/apt/lists/*
 
 # requirements.lock is the full transitive closure of requirements.txt with
@@ -43,8 +44,11 @@ RUN mkdir -p /nc_app_slideprepper_data && chown marp:marp /nc_app_slideprepper_d
 
 # The stock entrypoint gosu-drops to the `marp` user and execs marp-cli.js;
 # we cleanly override it: switch to the marp user directly and run uvicorn.
-# Chromium renders fine as this non-root user (verified against the base image).
+# Chromium renders fine as this non-root user (verified against the base
+# image). tini is PID 1 ahead of it: the Chromium processes a finished PDF
+# render orphans re-parent to PID 1, and tini is what reaps them and
+# forwards signals (`docker stop` still reaches uvicorn's shutdown).
 USER marp
-ENTRYPOINT []
+ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["python3", "main.py"]
 EXPOSE 9090
