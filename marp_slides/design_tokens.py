@@ -92,6 +92,12 @@ DISABLED_TOKENS_PATHS = ("-", "off")
 #: else is steerable in v1.
 TOKEN_KEYS = ("color", "color_text", "font_family", "scrim_opacity")
 
+#: Path of the published JSON Schema (draft 2020-12) of the tokens
+#: file, relative to the repository root: the machine-readable
+#: contract for apps that WRITE a tokens file. Nothing in the app
+#: loads it — the strict parser below IS the runtime validation.
+DESIGN_TOKENS_SCHEMA_PATH = "evals/schema/design-tokens.schema.json"
+
 #: Raw-byte cap for the tokens file. Three keys never need more than a
 #: few hundred bytes; anything past this cap is a wrong file (or a
 #: hostile one) and is rejected as malformed rather than parsed.
