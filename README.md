@@ -128,6 +128,7 @@ flowchart TD
 ```
 
 - The worker is a background thread polling `next_task` every 5 s, woken immediately by AppAPI `/trigger` events. Chromium is involved in exactly one path: only `output_format=pdf` renders through the bundled browser; the syntax gate, the PPTX build and the HTML render are browserless.
+- The container image runs [tini](https://github.com/krallin/tini) as PID 1 (installed from the Debian base, ahead of `python3 main.py`): the Chromium processes each PDF render leaves behind are re-parented to PID 1, and without a reaping init they pile up as zombies until the container's pid budget is exhausted. tini reaps them and forwards signals, so `docker stop` still ends in the app's own graceful shutdown.
 - When the inner LLM output fails extraction or validation, one self-correcting retry is scheduled with the validation error appended as feedback; gate, build and prompt failures are never retried. Progress reports at four phases (5% author, 50% validate, 80% build, 100% done) and both attempts share one total-time cap (`SLIDEPREPPER_TOTAL_LLM_TIMEOUT`, default 1800 s, admin-adjustable; see Configuration).
 - Visual parity with a browser render is not a goal; nativeness and editability are.
 - Every failure path ends in `report_result` with an actionable `user_facing_error_message`: invalid Markdown errors embed the parser output, inner LLM failures surface the nested task's error text, image-cap violations name the file id, the cap and the remedy.
