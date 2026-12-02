@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 WSHAPER <42714629+WSHAPER@users.noreply.github.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Files without an inline SPDX comment are annotated here.
+version = 1
+SPDX-PackageName = "slideprepper"
+SPDX-PackageSupplier = "WSHAPER <42714629+WSHAPER@users.noreply.github.com>"
+SPDX-PackageDownloadLocation = "https://github.com/nextcloud/slideprepper"
+
+[[annotations]]
+path = [
+  ".dockerignore",
+  ".gitignore",
+  ".pre-commit-config.yaml",
+  ".github/workflows/ci.yml",
+  ".github/workflows/release.yml",
+  "Dockerfile",
+  "README.md",
+  "pyproject.toml",
+  "requirements.txt",
+  "requirements_dev.txt",
+  "requirements.lock",
+  "scripts/check.sh",
+  "tests/golden_render_hashes.txt",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 WSHAPER <42714629+WSHAPER@users.noreply.github.com>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = [
+  "evals/**",
+  "fixtures/**",
+  "marp_slides/prompts/**",
+  "marp_slides/assets/measure_overflow.js",
+  "tests/battery/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 WSHAPER <42714629+WSHAPER@users.noreply.github.com>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# The bundled Inter font files, shipped under their upstream license.
+[[annotations]]
+path = ["marp_slides/assets/fonts/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2016 The Inter Project Authors (https://github.com/rsms/inter/)"
+SPDX-License-Identifier = "OFL-1.1"

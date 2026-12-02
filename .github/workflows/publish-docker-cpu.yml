@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Adapted from the organization template for this Python ExApp: the Node/npm
+# build steps are removed (no package.json; the image build is the Dockerfile)
+# and the template's BUILD_TYPE build-arg is dropped (this Dockerfile declares
+# no such ARG).
+name: Publish CPU Image
+
+on:
+  workflow_dispatch:
+
+jobs:
+  push_to_registry:
+    name: Build image
+    runs-on: ubuntu-22.04
+    if: ${{ github.repository_owner == 'nextcloud' }}
+    permissions:
+      packages: write
+      contents: read
+    steps:
+      - name: Set app env
+        run: |
+          # Split and keep last
+          echo "APP_NAME=${GITHUB_REPOSITORY##*/}" >> $GITHUB_ENV
+          echo "APP_VERSION=${GITHUB_REF##*/}" >> $GITHUB_ENV
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ${{ env.APP_NAME }}
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Available platforms
+        run: echo ${{ steps.buildx.outputs.platforms }}
+
+      - name: Install xmlstarlet
+        run: sudo apt-get update && sudo apt-get install -y xmlstarlet
+
+      - name: Extract version from XML
+        id: extract_version
+        run: |
+          cd ${{ env.APP_NAME }}
+          VERSION=$(xmlstarlet sel -t -v "//image-tag" appinfo/info.xml)
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+
+      - name: Log version
+        run: |
+          echo "Extracted version: ${{ env.VERSION }}"
+
+      # This repo's release contract (release.yml): a version tag is
+      # immutable, so the image tagged <image-tag> may only be pushed from
+      # that exact tag ref — dispatching from a branch would ship untagged
+      # code under the released tag.
+      - name: Verify the dispatch ref is the release tag
+        run: |
+          if [[ "${GITHUB_REF}" != "refs/tags/v${VERSION}" ]]; then
+            echo "FAIL: dispatch this workflow on the tag v${VERSION} (appinfo/info.xml image-tag), not ${GITHUB_REF}" >&2
+            exit 1
+          fi
+
+      - name: Build container image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          push: true
+          context: ./${{ env.APP_NAME }}
+          platforms: linux/amd64,linux/arm64
+          tags: ghcr.io/${{ github.repository_owner }}/${{ env.APP_NAME }}:${{ env.VERSION }}

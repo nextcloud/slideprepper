@@ -59,8 +59,50 @@ def test_release_keeps_both_guards_and_the_lock_sourced_sbom() -> None:
     assert "cyclonedx-py==" in text, "cyclonedx-py must be installed at an exact pin"
 
 
+def test_release_creates_a_draft_for_a_human_to_publish() -> None:
+    """A release created with the workflow's GITHUB_TOKEN fires no `release`
+    events (GitHub suppresses GITHUB_TOKEN-triggered runs), so the appstore
+    workflow's `release: published` trigger only fires when a human
+    publishes the draft — the draft is the mechanism that chains the two
+    release paths, and the review point before the image is pushed."""
+    text = (WORKFLOWS / "release.yml").read_text()
+    assert "--draft" in text, (
+        "gh release create must pass --draft or the appstore workflow never triggers"
+    )
+
+
 def test_ci_pip_audit_audits_the_hashed_lock() -> None:
     text = (WORKFLOWS / "ci.yml").read_text()
     assert "pip-audit -r requirements.lock --require-hashes" in text, (
         "the CVE audit must cover the full hashed closure the image installs"
+    )
+
+
+def test_appstore_publish_chains_on_the_published_release() -> None:
+    """The appstore pipeline must react to the published GitHub release,
+    never to the tag itself: release.yml owns the tag, builds the SBOM and
+    creates the release; only its published result starts the appstore
+    upload, so the two release paths chain instead of racing."""
+    workflow = _load("appstore-build-publish.yml")
+    assert _trigger(workflow) == {"release": {"types": ["published"]}}, (
+        "appstore-build-publish must trigger on release: published only"
+    )
+    job = workflow["jobs"]["build_and_publish"]
+    assert "github.repository_owner == 'nextcloud'" in job["if"], (
+        "the organization template gate must stay: only the org publishes"
+    )
+
+
+def test_docker_publish_is_manual_dispatch_only() -> None:
+    """Image publishing must stay a deliberate manual step: no tag push and
+    no release event may ever start it on its own (README "Releases" pins
+    the order: review the draft, dispatch the publish, then publish the
+    release). It must also refuse to run off the release tag, so a dispatch
+    from a branch can never ship untagged code under a released tag."""
+    text = (WORKFLOWS / "publish-docker-cpu.yml").read_text()
+    assert _trigger(_load("publish-docker-cpu.yml")) == {"workflow_dispatch": None}, (
+        "publish-docker-cpu must be workflow_dispatch only"
+    )
+    assert "refs/tags/v${VERSION}" in text, (
+        "the image tagged <image-tag> may only be pushed from that exact tag"
     )

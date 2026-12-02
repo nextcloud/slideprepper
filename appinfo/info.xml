@@ -1,20 +1,27 @@
 <?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 WSHAPER <42714629+WSHAPER@users.noreply.github.com>
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 <info>
 	<id>slideprepper</id>
 	<name>SlidePrepper</name>
 	<summary>Turn a prompt into a PPTX slide deck</summary>
 	<description><![CDATA[Turn a user prompt into a slide deck. A language model authors Marp Markdown from the prompt; the deck is built as an editable PPTX (default, native shapes, images via provided files), a standalone HTML presentation or a PDF document, with speaker notes (PDF output excludes them) and the Markdown source retained. A deterministic re-render task type rebuilds the deck from an edited Markdown source with no language model involved.]]></description>
 	<version>0.1.1</version>
-	<licence>agpl</licence>
+	<licence>AGPL-3.0-or-later</licence>
+	<author mail="42714629+WSHAPER@users.noreply.github.com">WSHAPER</author>
 	<namespace>SlidePrepper</namespace>
 	<category>office</category>
+	<website>https://github.com/nextcloud/slideprepper</website>
+	<bugs>https://github.com/nextcloud/slideprepper/issues</bugs>
 	<dependencies>
 		<nextcloud min-version="33" max-version="35"/>
 	</dependencies>
 	<external-app>
 		<docker-install>
-			<registry>docker.io</registry>
-			<image>slideprepper</image>
+			<registry>ghcr.io</registry>
+			<image>nextcloud/slideprepper</image>
 			<image-tag>0.1.1</image-tag>
 		</docker-install>
 		<environment-variables>
