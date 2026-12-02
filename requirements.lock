@@ -198,9 +198,9 @@ fastapi==0.147.0 \
     # via
     #   -r requirements.txt
     #   nc-py-api
-filelock==3.32.7 \
-    --hash=sha256:37b8a3d9811b0f9aef7e5ec5c71bb320de52df51e6ca9bcd6f5ad81187660da7 \
-    --hash=sha256:65ff0d0190ea42038b32bda4b77834fb05be2cad4c5b9b01aa4dfb3614536e52
+filelock==4.3.2 \
+    --hash=sha256:02a8801bc6b2a80921bf3d7895c63084d53bae2a3c86783adce5ae2b89a1825b \
+    --hash=sha256:4f0a21c70447782453c06bb20a9863ee385ead1abaef22049af79289496851b3
     # via nc-py-api
 h11==0.16.0 \
     --hash=sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1 \
@@ -641,9 +641,9 @@ mdurl==0.1.2 \
     --hash=sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8 \
     --hash=sha256:bb413d29f5eea38f31dd4754dd7377d4465116fb207585f97bf925588687c1ba
     # via markdown-it-py
-nc-py-api==0.30.3 \
-    --hash=sha256:26720b848c358c59616e255c7e8725d3a0d2c7c8d02a037c7460394378ad066f \
-    --hash=sha256:add08d4967ed86280d28a2b156965cf243c032555a8e623f59084399b3b5762e
+nc-py-api==0.31.0 \
+    --hash=sha256:59c3d9975817298d7451898c5900b239ca69e5fd722dd12ada1da04d587c9af5 \
+    --hash=sha256:b694a91c529e76c123d0d78fc612b33ec663f9e3c1d97d183ec60f09d9e07529
     # via -r requirements.txt
 niquests==3.21.2 \
     --hash=sha256:586d6b9475c9018a42f19f1e4688077b8158101cbf40673c63d2c1a096cc7665 \
