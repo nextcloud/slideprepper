@@ -28,3 +28,17 @@ def test_info_xml_docker_image_tag_matches_version() -> None:
     install = external_app.find("docker-install")
     assert install is not None
     assert install.findtext("image-tag") == APP_VERSION
+
+
+def test_info_xml_advertises_the_published_image_path() -> None:
+    """The manifest must advertise exactly the image the publish workflow
+    pushes (ghcr.io/nextcloud/slideprepper:VERSION): AppAPI deployments
+    pull this path, so a drifted manifest pulls an image that was never
+    published."""
+    tree = ET.parse(REPO_ROOT / "appinfo" / "info.xml")
+    external_app = tree.getroot().find("external-app")
+    assert external_app is not None
+    install = external_app.find("docker-install")
+    assert install is not None
+    assert install.findtext("registry") == "ghcr.io"
+    assert install.findtext("image") == "nextcloud/slideprepper"
