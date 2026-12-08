@@ -30,7 +30,7 @@ You need Nextcloud 33 to 35 with the [AppAPI](https://github.com/nextcloud/app_a
 
 ```bash
 git clone https://github.com/nextcloud/slideprepper.git
-cd marp_slides
+cd slideprepper
 docker build -t slideprepper:0.1.1 .
 ```
 
@@ -135,7 +135,7 @@ The codebase is small enough to read top-down.
 
 ## Output formats
 
-**pptx** (default) is rebuilt as native content with python-pptx on 16:9 title and Title+Content layouts: headings become title placeholders, body placeholders carry paragraphs, lists and quotes, code fences and tables become sequential native shapes, column slides become two side-by-side text boxes.
+**pptx** is rebuilt as native content with python-pptx on 16:9 title and Title+Content layouts: headings become title placeholders, body placeholders carry paragraphs, lists and quotes, code fences and tables become sequential native shapes, column slides become two side-by-side text boxes.
 
 **html** is rendered by marp CLI as one standalone file: theme CSS and the viewer JavaScript are inlined, with no external stylesheet or script assets. Speaker notes stay inside as hidden elements and are available in the bundled presenter view. No browser is needed or spawned; the conversion is Node-only. Task `#file:N` images are materialized into the throwaway render workdir and embedded, with marp's local-files read enabled for that workdir only (it holds nothing but the app's own validated files).
 
