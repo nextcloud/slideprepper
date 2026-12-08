@@ -20,6 +20,15 @@ PROVIDER_ID = "slideprepper-deck_renderer"
 PROVIDER_NAME = "Marp Slide Deck Renderer"
 EXPECTED_RUNTIME_S = 120
 
+#: The generation task type id before the platform rename, a deprecated
+#: alias of TASK_TYPE_ID still served with the same shapes and the same
+#: results for clients that schedule it.
+LEGACY_TASK_TYPE_ID = "marp_slides:slide_deck_generation"
+#: The provider id serving the legacy task type id: a registration
+#: carries exactly one task type, so the legacy id rides a twin
+#: registration of the same service.
+LEGACY_PROVIDER_ID = "slideprepper-deck_renderer-legacy"
+
 #: The deterministic re-render task type: the SAME strict validation and
 #: render pipeline as the authoring task, minus the LLM call. Input is a
 #: complete Marp Markdown source (typically the retained

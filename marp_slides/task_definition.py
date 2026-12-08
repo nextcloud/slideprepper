@@ -12,7 +12,10 @@ validation and the tests share one source.
 Two task types ship side by side: the authoring task
 (``TASK_TYPE``/``PROVIDER``; prompt in, LLM-authored deck out) and the
 deterministic re-render task (``RE_RENDER_TASK_TYPE``/``RE_RENDER_PROVIDER``;
-Markdown source in, the same validation and rendering out, no LLM).
+Markdown source in, the same validation and rendering out, no LLM). The
+authoring task also answers to its pre-rename id through
+``LEGACY_TASK_TYPE``/``LEGACY_PROVIDER``, with the same shapes and the
+same results.
 
 Every ShapeDescriptor description is one short human sentence, with no
 pipes and no example lists: the Assistant task form renders it verbatim as
@@ -21,6 +24,8 @@ as the input hint, so anything longer ends up smeared across the form.
 """
 
 from __future__ import annotations
+
+from dataclasses import replace
 
 from nc_py_api.ex_app.providers.task_processing import (
     ShapeDescriptor,
@@ -40,6 +45,8 @@ from .constructs import (
 from .settings import (
     EXPECTED_RUNTIME_S,
     GENERATION_OUTPUT_FORMAT_DEFAULT,
+    LEGACY_PROVIDER_ID,
+    LEGACY_TASK_TYPE_ID,
     OUTPUT_FORMAT_LABELS,
     OUTPUT_FORMAT_VALUES,
     PROVIDER_ID,
@@ -238,6 +245,22 @@ PROVIDER = TaskProcessingProvider(
         "theme": THEME_NEXTCLOUD,
         "max_slides": 8,
     },
+)
+
+#: The legacy alias of the generation task type: every field matches
+#: TASK_TYPE except the id and the name, which is marked so task type
+#: listings tell the two apart.
+LEGACY_TASK_TYPE = replace(
+    TASK_TYPE,
+    id=LEGACY_TASK_TYPE_ID,
+    name=f"{TASK_TYPE.name} (legacy id)",
+)
+
+#: The provider registration serving the legacy task type id: the same
+#: service (name, runtime, optional shapes, defaults) under a twin
+#: provider id, because a registration carries exactly one task type.
+LEGACY_PROVIDER = replace(
+    PROVIDER, id=LEGACY_PROVIDER_ID, task_type=LEGACY_TASK_TYPE_ID
 )
 
 #: The deterministic re-render task type: renders an edited Marp Markdown
