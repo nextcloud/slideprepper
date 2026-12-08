@@ -15,6 +15,8 @@ from marp_slides import task_definition, task_worker
 from marp_slides.deck_pipeline import DeckError, validate_deck
 from marp_slides.settings import (
     HTML_MIME_TYPE,
+    LEGACY_PROVIDER_ID,
+    LEGACY_TASK_TYPE_ID,
     MARKDOWN_MIME_TYPE,
     OUTPUT_FORMAT_VALUES,
     PDF_MIME_TYPE,
@@ -726,5 +728,13 @@ def test_loop_claims_both_providers_and_types(monkeypatch, settings) -> None:
     finally:
         task_worker.THREAD_STOP_EVENT.clear()
         task_worker.APP_ENABLED.clear()
-    assert claimed["providers"] == [PROVIDER_ID, RE_RENDER_PROVIDER_ID]
-    assert claimed["types"] == [TASK_TYPE_ID, RE_RENDER_TASK_TYPE_ID]
+    assert claimed["providers"] == [
+        PROVIDER_ID,
+        LEGACY_PROVIDER_ID,
+        RE_RENDER_PROVIDER_ID,
+    ]
+    assert claimed["types"] == [
+        TASK_TYPE_ID,
+        LEGACY_TASK_TYPE_ID,
+        RE_RENDER_TASK_TYPE_ID,
+    ]

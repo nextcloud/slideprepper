@@ -20,12 +20,15 @@ from nc_py_api.ex_app.ui.settings import (
 from .settings import (
     ADMIN_CONFIG_KNOBS,
     ADMIN_CONFIG_REFRESH_TTL_S,
+    LEGACY_PROVIDER_ID,
     PROVIDER_ID,
     RE_RENDER_PROVIDER_ID,
     AdminConfigKnob,
     Settings,
 )
 from .task_definition import (
+    LEGACY_PROVIDER,
+    LEGACY_TASK_TYPE,
     PROVIDER,
     RE_RENDER_PROVIDER,
     RE_RENDER_TASK_TYPE,
@@ -117,6 +120,7 @@ def enabled_handler(enabled: bool, nc: NextcloudApp) -> str:
     try:
         if enabled:
             nc.providers.task_processing.register(PROVIDER, TASK_TYPE)
+            nc.providers.task_processing.register(LEGACY_PROVIDER, LEGACY_TASK_TYPE)
             nc.providers.task_processing.register(
                 RE_RENDER_PROVIDER, RE_RENDER_TASK_TYPE
             )
@@ -131,6 +135,7 @@ def enabled_handler(enabled: bool, nc: NextcloudApp) -> str:
         else:
             APP_ENABLED.clear()
             nc.providers.task_processing.unregister(PROVIDER_ID)
+            nc.providers.task_processing.unregister(LEGACY_PROVIDER_ID)
             nc.providers.task_processing.unregister(RE_RENDER_PROVIDER_ID)
             stop_bg_thread()
     except Exception as exc:

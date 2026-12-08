@@ -42,6 +42,8 @@ occ app_api:app:register slideprepper \
   --force-scopes --wait-finish
 ```
 
+The task type id from before the platform rename, `marp_slides:slide_deck_generation`, is deprecated: it is still served as an alias of `slideprepper:slide_deck_generation`, with the same inputs and results, and it will be removed in a future release. Clients that schedule it (a saved Assistant task, a scheduled job, an API client) should move to the current id.
+
 Then ask for a deck from the Assistant or any chat tool that schedules TaskProcessing work; the download link comes back when the task reports.
 
 Editing a generated deck in place needs an office integration. Where Collabora's viewer app is present, the pptx opens and edits there; git-based Nextcloud 35 no longer ships that app, so office files do not open in-app until the platform's viewer migration lands on the Nextcloud 36 line. Pinning the viewer app at v35.0.2 restores it in the meantime (nextcloud/richdocuments#6218). The deck itself is unaffected: the download opens and edits in PowerPoint, OnlyOffice or desktop LibreOffice, and the html and pdf outputs need no office integration at all.

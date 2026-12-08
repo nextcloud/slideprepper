@@ -235,6 +235,8 @@ from .settings import (
     DEFAULT_DESIGN_TOKENS_PATH,
     GENERATION_OUTPUT_FORMAT_DEFAULT,
     HTML_MIME_TYPE,
+    LEGACY_PROVIDER_ID,
+    LEGACY_TASK_TYPE_ID,
     MARKDOWN_MIME_TYPE,
     OUTPUT_FORMAT_VALUES,
     PDF_MIME_TYPE,
@@ -3238,9 +3240,12 @@ def task_worker_loop(settings: Settings) -> None:
             continue
         try:
             nc = NextcloudApp()
+            # the server hands a task type only to a poll whose provider
+            # list contains that type's provider, so both generation ids
+            # (current and legacy) ride the poll with their provider ids
             response = nc.providers.task_processing.next_task(
-                [PROVIDER_ID, RE_RENDER_PROVIDER_ID],
-                [TASK_TYPE_ID, RE_RENDER_TASK_TYPE_ID],
+                [PROVIDER_ID, LEGACY_PROVIDER_ID, RE_RENDER_PROVIDER_ID],
+                [TASK_TYPE_ID, LEGACY_TASK_TYPE_ID, RE_RENDER_TASK_TYPE_ID],
             )
         except (
             NextcloudException,

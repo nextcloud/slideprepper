@@ -463,12 +463,13 @@ def test_enabled_handler_registers_providers_and_the_admin_form() -> None:
     )
     try:
         assert enabled_handler(True, nc) == ""
-        assert len(task_processing.registered) == 2
+        assert len(task_processing.registered) == 3
         assert len(settings_ui.forms) == 1
         assert settings_ui.forms[0].id == ADMIN_SETTINGS_FORM_ID
         assert enabled_handler(False, nc) == ""
         assert task_processing.unregistered == [
             "slideprepper-deck_renderer",
+            "slideprepper-deck_renderer-legacy",
             "slideprepper:re_renderer",
         ]
         assert len(settings_ui.forms) == 1  # the form is not unregistered
