@@ -169,6 +169,8 @@ A user (or an organization) can re-brand the `nextcloud` theme for their own dec
 - **Geometry is never steerable**: tokens change colors and the font family only; sizes, spacing and padding stay fixed in the template, so the overflow guarantee survives custom branding. A wide token font can still change text metrics — that is fine, because the per-slide overflow gates measure the *actually rendered* deck: a token font that overflows fails loudly at the gate exactly like an over-packed prompt would.
 - The **pptx output ignores the theme** by design (python-pptx has no theme surface), so tokens affect html and pdf decks only.
 
+The machine-readable contract for writers is published in the repository as [`schema/design-tokens.schema.json`](schema/design-tokens.schema.json): a JSON Schema (draft 2020-12) for the parsed document. The file itself must also be UTF-8 without a byte-order mark and at most 64 KiB, like any tokens file, and an invalid file is never silent: it is ignored with one warning in the ExApp log. An app writing a tokens file can validate the document against the schema before uploading; a test pins the schema's key set and a corpus of accepted and rejected documents to the parser, and schema changes are recorded in the [changelog](CHANGELOG.md).
+
 ## Custom theme
 
 Power users can bring their own Marp theme: a CSS file in the **task owner's Files**, at `SlidePrepper/custom-theme.css` by default (knob `SLIDEPREPPER_CUSTOM_THEME_PATH`, resolved per task owner like the tokens path). It applies when a task's `theme` input is `custom`; it is never picked by `auto` and never touches other themes. Unlike design tokens, a custom theme **can** change geometry, so it has to earn its place first:
