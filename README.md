@@ -14,7 +14,7 @@ A Nextcloud AppAPI ExApp: pptx, html or pdf authored from plain language.
 
 ---
 
-> **Naming note:** the product is called **SlidePrepper**; the Python package and this repository still carry the historical name `marp_slides` because the rendering engine is Marp and the internal module names predate the product rename.
+> **Naming note:** the product is called **SlidePrepper**; the Python package still carries the historical name `marp_slides` because the rendering engine is Marp and the internal module names predate the product rename.
 
 ## Why
 
